@@ -18,6 +18,7 @@ p{margin:12px 0 2px}#s{font-size:16px;color:#ffc9a8;min-height:24px}
 <p>Couleur</p><div id="g-col"><button data-v="ambre">Ambre</button><button data-v="bleu">Bleu</button><button data-v="vert">Vert</button></div>
 <p>Forme</p><div id="g-forme"><button data-v="amande">Œil entier</button><button data-v="plein">Remplit l'écran</button></div>
 <p>Style</p><div id="g-style"><button data-v="auto">Auto (minuit)</button><button data-v="normal">Normal</button><button data-v="etoile">Étoiles</button></div>
+<p>Animation automatique</p><div id="g-rythme"><button data-v="5">5 min</button><button data-v="1">1 min</button><button data-v="0">Non</button></div>
 <button class="p" id="go">Démarrer avec la caméra</button><button id="sans">Sans caméra</button>
 <div id="s" role="status"></div><p>Essayer une animation</p><div id="essai"></div><button id="minuit">Tester minuit (10 s)</button><p style="font-size:16px">Touche l'œil : une animation. Appui long de 2,5 s : voir la caméra, puis revenir ici.<br>Aucune image n'est enregistrée ni envoyée.</p></div></div>
 <video id="v" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none"></video>
@@ -252,7 +253,7 @@ var MODEL="AwAAAIF/gX8GAAAA1AEAAO8kyQd85BbNCOHx3gbzZVEUzu3LwAneIgnWxqsdOO7dVP0ID
 </script><script>
 (function(){
 var $=function(i){return document.getElementById(i)},c=$('c'),x=c.getContext('2d'),v=$('v'),W,H,R,cx,cy,iris;
-var opt={col:'ambre',forme:'amande',style:'auto'};try{var o=JSON.parse(localStorage.oeil);if(o&&o.col)opt=o}catch(e){}
+var opt={col:'ambre',forme:'amande',style:'auto',rythme:'5'};try{var o=JSON.parse(localStorage.oeil);if(o&&o.col)opt=o}catch(e){}
 var P={ambre:['#3f1f08','#b5651d','#f2bf55'],bleu:['#0b2340','#2f7fc1','#a9dcf7'],vert:['#12301c','#3f8f52','#c4e59a']};
 if(!P[opt.col])opt.col='ambre';if(!opt.style)opt.style='auto';var NUIT=['#070a2e','#3b2a8c','#7fa0ff'],star=false,test=0;
 function minuit(){if(test&&Date.now()>test+25000)test=0;return test||new Date(2027,0,1).getTime()}
@@ -263,7 +264,7 @@ function make(){var p=star?NUIT:P[opt.col],i=iris=document.createElement('canvas
  q.fillStyle=p[0];q.beginPath();q.arc(0,0,R,0,7);q.fill();var g=q.createRadialGradient(0,0,R*.3,0,0,R*.96);g.addColorStop(0,p[2]);g.addColorStop(.45,p[1]);g.addColorStop(1,p[0]);q.fillStyle=g;q.beginPath();q.arc(0,0,R*.95,0,7);q.fill();
  for(n=0;n<170;n++){var a=n/170*6.283+Math.sin(n*7)*.02,r1=R*(.34+.1*Math.abs(Math.sin(n*3.1))),r2=R*(.6+.32*Math.abs(Math.sin(n*5.7)));q.strokeStyle=n%3?p[2]:p[0];q.globalAlpha=.4;q.lineWidth=R*.014;q.beginPath();q.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);q.lineTo(Math.cos(a+.03)*r2,Math.sin(a+.03)*r2);q.stroke()}}
 function choose(k){var b=$('g-'+k).children,i;for(i=0;i<b.length;i++)(function(e){e.className=e.dataset.v==opt[k]?'on':'';e.onclick=function(){opt[k]=e.dataset.v;try{localStorage.oeil=JSON.stringify(opt)}catch(z){}choose(k);size()}})(b[i])}
-choose('col');choose('forme');choose('style');size();addEventListener('resize',size);
+choose('col');choose('forme');if(!opt.rythme)opt.rythme='5';choose('rythme');choose('style');size();addEventListener('resize',size);
 var ex=0,ey=0,tx=0,ty=0,pu=.42,tp=.42,next=0,blink=2000,seen=-1e9,had=false,still=0,jx=0,jy=0,jn=0;
 var cl=null,mem=null,fc=document.createElement('canvas'),fq,cam=false,gray,lastDet=0,ms=0,best=null;
 function lid(o,top){var a=opt.forme=='plein',w=a?W*.75:W*.48,h=a?H*1.35:Math.min(H*.86,W*.5);x.beginPath();x.moveTo(cx-w,cy);x.quadraticCurveTo(cx,cy-h*o,cx+w,cy);if(!top){x.quadraticCurveTo(cx,cy+h*o*.92,cx-w,cy);x.closePath()}}
@@ -281,7 +282,7 @@ function frame(n){try{detect(n)}catch(e){cam=false;$('s').textContent='Détectio
  if(n>jn){jx=(Math.random()*2-1)*.03;jy=(Math.random()*2-1)*.03;jn=n+350+Math.random()*700}
  ex+=(tx+jx-ex)*.17;ey+=(ty+jy-ey)*.17;pu+=(tp-pu)*.06;
  var sn=isStar();if(sn!=star){star=sn;make()}var left=opt.style=='auto'?(minuit()-Date.now())/1000:-1e9,cd=left>0&&left<=10?Math.ceil(left):0;if(cd){A=null;tx=ty=0;tp=.8;seen=n-1000}
- if(!cd&&lastcd){blink=n;run('feux',9000)}lastcd=cd;if(A&&n-A.t>A.d)A=null;var k=A&&A.k,u=A?Math.max(0,(n-A.t)/A.d):0,e=Math.min(1,u*5,(1-u)*5);
+ if(!cd&&lastcd){blink=n;run('feux',9000)}lastcd=cd;if($('m').style.display!='none'||cd)la=n;else if(+opt.rythme&&!A&&n-la>opt.rythme*60000)tap();if(A&&n-A.t>A.d)A=null;var k=A&&A.k,u=A?Math.max(0,(n-A.t)/A.d):0,e=Math.min(1,u*5,(1-u)*5);
  var op=1,d=n-blink;if(d>0){op=Math.min(1,Math.abs(d-110)/110);if(d>220){op=1;blink=n+(Math.random()<.18?120:2200+Math.random()*4200)}}if(k=='bouche'){op=Math.min(1,Math.abs(u-.09)/.09,Math.abs(u-.91)/.09)}op=Math.max(.015,op);var bouche=k=='bouche'&&u>.09&&u<.91;
  var full=opt.forme=='plein';x.fillStyle='#000';if(full)x.fillStyle='#c98f6b';x.fillRect(0,0,W,H);
  x.save();lid(op);x.clip();x.fillStyle='#f5efe4';x.fillRect(0,0,W,H);if(k=='nuages'||k=='poissons'||k=='feux'){x.globalAlpha=e;x.fillStyle=k=='nuages'?'#7fbbe8':k=='feux'?'#0a0d33':'#39a7a5';x.fillRect(0,0,W,H);x.globalAlpha=1}
@@ -293,7 +294,7 @@ function frame(n){try{detect(n)}catch(e){cam=false;$('s').textContent='Détectio
  if(!full&&!bouche){x.strokeStyle='#e8bc45';x.lineJoin='round';x.lineWidth=R*.07;lid(op);x.stroke()}
  requestAnimationFrame(frame)}
 var A=null,lastcd=0,bag=[],NOMS={larme:"Larme d'or",nuages:'Nuages',heure:'Montre molle',papillons:'Papillons',bouche:'Bouche',poissons:'Poissons',feux:"Feu d'artifice"},DUR={larme:6000,nuages:7000,heure:7500,papillons:5500,bouche:6500,poissons:8000,feux:6000};
-function run(k,d){A={k:k,t:performance.now(),d:d||DUR[k]}}
+var la=0;function run(k,d){la=performance.now();A={k:k,t:performance.now(),d:d||DUR[k]}}
 function tap(){if(A||lastcd)return;if(!bag.length){bag=['larme','nuages','heure','papillons','bouche','poissons'];if(star)bag.push('feux');bag.sort(function(){return Math.random()-.5})}run(bag.pop())}
 function et(X,Y,r,a,b){x.beginPath();for(var i=0;i<10;i++){var q=a+i*Math.PI/5-Math.PI/2,z=i%2?r*(b||.45):r;x.lineTo(X+Math.cos(q)*z,Y+Math.sin(q)*z)}x.closePath();x.fill()}
 function etoiles(gx,gy,n,sans){for(var i=0;i<26;i++){var a=i*2.4+n/9000,r=R*(.5+.42*((i*.618)%1));x.globalAlpha=.35+.65*Math.abs(Math.sin(n/500+i*1.7));x.fillStyle='#fff3c4';et(gx+Math.cos(a)*r,gy+Math.sin(a)*r,R*(.025+.03*(i%3)),i,.35)}x.globalAlpha=1;if(!sans){x.fillStyle='#ffd24a';et(gx,gy,R*pu*(1.15+.1*Math.sin(n/350)),Math.sin(n/1400)*.5)}}

@@ -19,6 +19,7 @@ p{margin:12px 0 2px}#s{font-size:16px;color:#ffc9a8;min-height:24px}
 <p>Forme</p><div id="g-forme"><button data-v="amande">Avec paupières</button><button data-v="plein">Gros plan</button></div>
 <p>Peau</p><div id="g-peau"><button data-v="claire">Claire</button><button data-v="mate">Mate</button><button data-v="foncee">Foncée</button></div>
 <p>Style</p><div id="g-style"><button data-v="auto">Auto (minuit)</button><button data-v="normal">Normal</button><button data-v="etoile">Étoiles</button></div>
+<p>Animation automatique</p><div id="g-rythme"><button data-v="5">5 min</button><button data-v="1">1 min</button><button data-v="0">Non</button></div>
 <button class="p" id="go">Démarrer avec la caméra</button><button id="sans">Sans caméra</button>
 <div id="s" role="status"></div><p>Essayer une animation</p><div id="essai"></div><button id="minuit">Tester minuit (10 s)</button><p style="font-size:16px">Touche l'œil : une animation. Appui long de 2,5 s : voir la caméra, puis revenir ici.<br>Aucune image n'est enregistrée ni envoyée.</p></div></div>
 <video id="v" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none"></video>
@@ -255,7 +256,7 @@ var SHADER="precision highp float;\nuniform vec2 uRes,uG;uniform float uK,uOff,u
 (function(){
 var $=function(i){return document.getElementById(i)},gc=$('g'),c=$('c'),x=c.getContext('2d'),v=$('v'),W,H,K,OFF=-.07,q=1;
 var gl=gc.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false}),U={},pr;
-var opt={col:'ambre',forme:'amande',style:'auto',peau:'claire'};try{var o=JSON.parse(localStorage.oeil2);for(var z in o)if(z in opt)opt[z]=o[z]}catch(e){}
+var opt={col:'ambre',forme:'amande',style:'auto',rythme:'5',peau:'claire'};try{var o=JSON.parse(localStorage.oeil2);for(var z in o)if(z in opt)opt[z]=o[z]}catch(e){}
 var P={ambre:[[.20,.075,.02],[.58,.27,.065],[.93,.60,.20]],bleu:[[.05,.13,.24],[.24,.45,.62],[.72,.70,.52]],vert:[[.09,.13,.06],[.32,.40,.17],[.70,.50,.18]]},S={claire:[.86,.60,.48],mate:[.66,.42,.29],foncee:[.34,.19,.125]};
 if(!P[opt.col])opt.col='ambre';if(!S[opt.peau])opt.peau='claire';
 var star=0,test=0;
@@ -272,7 +273,7 @@ function initGL(){if(!gl){$('s').textContent="Ce navigateur ne gère pas le rend
 initGL();gc.addEventListener('webglcontextlost',function(e){e.preventDefault()});gc.addEventListener('webglcontextrestored',function(){initGL();size()});
 function size(){var k=Math.min(window.devicePixelRatio||1,1500/Math.max(innerWidth,innerHeight),2);W=c.width=Math.round(innerWidth*k);H=c.height=Math.round(innerHeight*k);var m=Math.max(W,H),s=q*Math.min(1,1150/m);gc.width=Math.round(W*s);gc.height=Math.round(H*s);K=opt.forme=='plein'?Math.max(W*.60,Math.min(H*.95,W*.9)):Math.min(W*.43,H*.95)}
 function choose(k){var b=$('g-'+k).children,i;for(i=0;i<b.length;i++)(function(e){e.className=e.dataset.v==opt[k]?'on':'';e.onclick=function(){opt[k]=e.dataset.v;try{localStorage.oeil2=JSON.stringify(opt)}catch(z){}choose(k);size()}})(b[i])}
-['col','forme','style','peau'].forEach(choose);size();addEventListener('resize',size);
+['col','forme','style','peau','rythme'].forEach(choose);size();addEventListener('resize',size);
 var ex=0,ey=0,tx=0,ty=0,pu=.36,tp=.36,next=0,blink=2000,seen=-1e9,had=false,jx=0,jy=0,jn=0,lastn=0,slow=0,cnt=0;
 var cl=null,mem=null,fc=document.createElement('canvas'),fq,cam=false,gray,lastDet=0,ms=0,best=null;
 function detect(n){if(!cam||v.readyState<2||n-lastDet<Math.max(130,ms*3))return;lastDet=n;var t0=performance.now(),vw=v.videoWidth,vh=v.videoHeight,k=320/Math.max(vw,vh),w=Math.round(vw*k),h=Math.round(vh*k),i;if(!w)return;
@@ -291,7 +292,7 @@ function yO(t){var k=ca(t);return .43*Math.pow(ca(t+.13*k),.72)+.05*t}
 function yU(t,o){var l=yL(t);return l+(yO(t)-l)*o}
 function lidPath(o){var i,t;x.beginPath();for(i=0;i<=48;i++){t=-1+i/24;x.lineTo(t,-yU(t,o))}for(i=48;i>=0;i--){t=-1+i/24;x.lineTo(t,-yL(t))}x.closePath()}
 var A=null,lastcd=0,bag=[],NOMS={larme:"Larme d'or",nuages:'Nuages',heure:'Montre molle',papillons:'Papillons',bouche:'Bouche',poissons:'Poissons',feux:"Feu d'artifice"},DUR={larme:7000,nuages:8000,heure:8000,papillons:6500,bouche:7000,poissons:9000,feux:7000};
-function run(k,d){A={k:k,t:performance.now(),d:d||DUR[k]}}
+var la=0;function run(k,d){la=performance.now();A={k:k,t:performance.now(),d:d||DUR[k]}}
 function tap(){if(A||lastcd)return;if(!bag.length){bag=['larme','nuages','heure','papillons','bouche','poissons'];if(star>.5)bag.push('feux');bag.sort(function(){return Math.random()-.5})}run(bag.pop())}
 var sd=3;function rn(){sd=(sd*16807)%2147483647;return sd/2147483647}
 var cils=[];(function(){var i,t;for(i=0;i<185;i++){t=-.86+1.84*(i+rn()*1.8)/186;cils.push([1,t,(.15+.13*Math.pow(Math.max(0,(t+1)/2),.8))*(.72+.45*rn())*(1-.55*Math.pow(Math.abs(t),5)),t*.62+(rn()-.5)*.34,.0034+.0028*rn(),rn()])}for(i=0;i<95;i++){t=-.72+1.66*(i+rn()*1.8)/96;cils.push([0,t,(.06+.065*(t+1)/2)*(.55+.7*rn()),t*.7+(rn()-.5)*.6,.0017+.0014*rn(),rn()])}})();
@@ -325,7 +326,7 @@ function frame(n){var dt=Math.min(60,n-lastn);lastn=n;try{detect(n)}catch(e){cam
  if(n>jn){jx=(Math.random()*2-1)*.035;jy=(Math.random()*2-1)*.035;jn=n+300+Math.random()*900}
  var kd=dt/16.7;
  var left=opt.style=='auto'?(minuit()-Date.now())/1000:-1e9,cd=left>0&&left<=10?Math.ceil(left):0;if(cd){A=null;tx=ty=0;jx=jy=0;tp=.80;seen=n-1000}
- if(!cd&&lastcd){blink=n;run('feux',10000)}lastcd=cd;if(A&&n-A.t>A.d)A=null;
+ if(!cd&&lastcd){blink=n;run('feux',10000)}lastcd=cd;if($('m').style.display!='none'||cd)la=n;else if(+opt.rythme&&!A&&n-la>opt.rythme*60000)tap();if(A&&n-A.t>A.d)A=null;
  var k=A&&A.k,u=A?Math.max(0,(n-A.t)/A.d):0,e=Math.min(1,u*6,(1-u)*6);e=Math.max(0,e);
  ex+=(tx+jx-ex)*(1-Math.pow(.76,kd));ey+=(ty+jy-ey)*(1-Math.pow(.76,kd));pu+=(tp+.012*Math.sin(n/900)-pu)*(1-Math.pow(.95,kd));
  star+=((isStar()?1:0)-star)*(1-Math.pow(.97,kd));if(star<.004)star=0;
