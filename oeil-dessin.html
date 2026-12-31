@@ -20,7 +20,7 @@ p{margin:12px 0 2px}#s{font-size:16px;color:#ffc9a8;min-height:24px}
 <p>Style</p><div id="g-style"><button data-v="auto">Auto (minuit)</button><button data-v="normal">Normal</button><button data-v="etoile">Étoiles</button></div>
 <p>Animation automatique</p><div id="g-rythme"><button data-v="5">5 min</button><button data-v="1">1 min</button><button data-v="0">Non</button></div>
 <button class="p" id="go">Démarrer avec la caméra</button><button id="sans">Sans caméra</button>
-<div id="s" role="status"></div><p>Essayer une animation</p><div id="essai"></div><button id="minuit">Tester minuit (10 s)</button><p style="font-size:16px">Touche l'œil : une animation. Appui long de 2,5 s : voir la caméra, puis revenir ici.<br>Aucune image n'est enregistrée ni envoyée.</p></div></div>
+<div id="s" role="status"></div><p>Essayer une animation</p><div id="essai"></div><button id="minuit">Tester minuit (10 s)</button><button id="minuit60">Tester minuit (1 min)</button><p style="font-size:16px">Touche l'œil : une animation. Appui long de 2,5 s : voir la caméra, puis revenir ici.<br>Aucune image n'est enregistrée ni envoyée.</p></div></div>
 <video id="v" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none"></video>
 <script>
 /*
@@ -281,21 +281,22 @@ function frame(n){try{detect(n)}catch(e){cam=false;$('s').textContent='Détectio
  if(n-seen>1300){if(had){had=false;next=n+500}tp=.4;if(n>next){tx=(Math.random()<.5?-1:1)*(.35+Math.random()*.65);ty=(Math.random()*2-1)*.35;next=n+900+Math.random()*1900}}
  if(n>jn){jx=(Math.random()*2-1)*.03;jy=(Math.random()*2-1)*.03;jn=n+350+Math.random()*700}
  ex+=(tx+jx-ex)*.17;ey+=(ty+jy-ey)*.17;pu+=(tp-pu)*.06;
- var sn=isStar();if(sn!=star){star=sn;make()}var left=opt.style=='auto'?(minuit()-Date.now())/1000:-1e9,cd=left>0&&left<=10?Math.ceil(left):0;if(cd){A=null;tx=ty=0;tp=.8;seen=n-1000}
+ var sn=isStar();if(sn!=star){star=sn;make()}var left=opt.style=='auto'?(minuit()-Date.now())/1000:-1e9,cd=left>0&&left<=10?Math.ceil(left):0,pre=left>10&&left<=60?(60-left)/50:-1;bient=left>0&&left<76;if(pre>=0){A=null;tp=.42+.24*pre}if(cd){A=null;tx=ty=0;tp=.8;seen=n-1000}
  if(!cd&&lastcd){blink=n;run('feux',9000)}lastcd=cd;if($('m').style.display!='none'||cd)la=n;else if(+opt.rythme&&!A&&n-la>opt.rythme*60000)tap();if(A&&n-A.t>A.d)A=null;var k=A&&A.k,u=A?Math.max(0,(n-A.t)/A.d):0,e=Math.min(1,u*5,(1-u)*5);
  var op=1,d=n-blink;if(d>0){op=Math.min(1,Math.abs(d-110)/110);if(d>220){op=1;blink=n+(Math.random()<.18?120:2200+Math.random()*4200)}}if(k=='bouche'){op=Math.min(1,Math.abs(u-.09)/.09,Math.abs(u-.91)/.09)}op=Math.max(.015,op);var bouche=k=='bouche'&&u>.09&&u<.91;
  var full=opt.forme=='plein';x.fillStyle='#000';if(full)x.fillStyle='#c98f6b';x.fillRect(0,0,W,H);
  x.save();lid(op);x.clip();x.fillStyle='#f5efe4';x.fillRect(0,0,W,H);if(k=='nuages'||k=='poissons'||k=='feux'){x.globalAlpha=e;x.fillStyle=k=='nuages'?'#7fbbe8':k=='feux'?'#0a0d33':'#39a7a5';x.fillRect(0,0,W,H);x.globalAlpha=1}
  var gx=cx+ex*(full?W/2-R*.55:W*.21),gy=cy+ey*(full?Math.max(H*.12,H/2-R*.9):H*.1);
- if(k=='heure')montre(cx+(gx-cx)*.4,cy-R*.22,u,e);else{x.drawImage(iris,gx-iris.width/2,gy-iris.height/2);x.fillStyle='#050507';x.beginPath();x.arc(gx,gy,R*(k=='feux'?Math.max(pu,.86*e):k=='papillons'?pu*(1-.8*e):pu),0,7);x.fill();if(star)etoiles(gx,gy,n,cd||k=='feux');if(cd){x.fillStyle='#f6cf5c';x.font='700 '+R*1.05+'px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(cd,gx,gy+R*.05)}}
+ if(k=='heure')montre(cx+(gx-cx)*.4,cy-R*.22,u,e);else{x.drawImage(iris,gx-iris.width/2,gy-iris.height/2);x.fillStyle='#050507';x.beginPath();x.arc(gx,gy,R*(k=='feux'?Math.max(pu,.86*e):k=='papillons'?pu*(1-.8*e):pu),0,7);x.fill();if(star)etoiles(gx,gy,n,cd||k=='feux');if(pre>=0)discret(gx,gy,R*pu,pre,left);if(cd){x.fillStyle='#f6cf5c';x.font='700 '+R*1.05+'px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(cd,gx,gy+R*.05)}}
  if(!cd&&k!='heure'){
  x.fillStyle='#fff';x.beginPath();x.arc(gx-R*.3,gy-R*.36,R*.17,0,7);x.fill();x.globalAlpha=.7;x.beginPath();x.arc(gx+R*.3,gy+R*.32,R*.07,0,7);x.fill();x.globalAlpha=1}if(FX[k])FX[k](u,e,gx,gy,n);
  x.strokeStyle='rgba(40,20,10,.22)';x.lineWidth=R*.32;lid(op,true);x.stroke();x.restore();if(bouche){x.fillStyle=full?'#c98f6b':'#000';x.fillRect(0,0,W,H);levres(op,n)}if(k=='larme')goutte(u);
  if(!full&&!bouche){x.strokeStyle='#e8bc45';x.lineJoin='round';x.lineWidth=R*.07;lid(op);x.stroke()}
  requestAnimationFrame(frame)}
 var A=null,lastcd=0,bag=[],NOMS={larme:"Larme d'or",nuages:'Nuages',heure:'Montre molle',papillons:'Papillons',bouche:'Bouche',poissons:'Poissons',feux:"Feu d'artifice"},DUR={larme:6000,nuages:7000,heure:7500,papillons:5500,bouche:6500,poissons:8000,feux:6000};
-var la=0;function run(k,d){la=performance.now();A={k:k,t:performance.now(),d:d||DUR[k]}}
-function tap(){if(A||lastcd)return;if(!bag.length){bag=['larme','nuages','heure','papillons','bouche','poissons'];if(star)bag.push('feux');bag.sort(function(){return Math.random()-.5})}run(bag.pop())}
+var la=0,bient=false;function discret(X,Y,rp,p,left){x.save();x.translate(X,Y);var a=Math.min(1,p*50/4)*(.30+.70*p),f=1-(left%1),z=rp*(.92+.16*p)*(1+.05*Math.pow(1-f,3))/40;x.globalAlpha=a*(.82+.18*Math.pow(1-f,2));x.lineCap='round';x.lineWidth=rp*.045;x.strokeStyle='#f3bf4a';x.beginPath();x.arc(0,0,rp*.93,-Math.PI/2,-Math.PI/2+Math.PI*2*left/60);x.stroke();x.scale(z,z);x.font='600 40px Georgia,"Times New Roman",serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffdc85';x.fillText(Math.ceil(left),0,2);x.restore()}
+function run(k,d){la=performance.now();A={k:k,t:performance.now(),d:d||DUR[k]}}
+function tap(){if(A||lastcd||bient)return;if(!bag.length){bag=['larme','nuages','heure','papillons','bouche','poissons'];if(star)bag.push('feux');bag.sort(function(){return Math.random()-.5})}run(bag.pop())}
 function et(X,Y,r,a,b){x.beginPath();for(var i=0;i<10;i++){var q=a+i*Math.PI/5-Math.PI/2,z=i%2?r*(b||.45):r;x.lineTo(X+Math.cos(q)*z,Y+Math.sin(q)*z)}x.closePath();x.fill()}
 function etoiles(gx,gy,n,sans){for(var i=0;i<26;i++){var a=i*2.4+n/9000,r=R*(.5+.42*((i*.618)%1));x.globalAlpha=.35+.65*Math.abs(Math.sin(n/500+i*1.7));x.fillStyle='#fff3c4';et(gx+Math.cos(a)*r,gy+Math.sin(a)*r,R*(.025+.03*(i%3)),i,.35)}x.globalAlpha=1;if(!sans){x.fillStyle='#ffd24a';et(gx,gy,R*pu*(1.15+.1*Math.sin(n/350)),Math.sin(n/1400)*.5)}}
 function nuage(X,Y,r,c){x.fillStyle=c;[[0,0,1],[-1,.25,.7],[1,.2,.75],[-.45,-.4,.75],[.5,-.35,.7],[-1.6,.45,.45],[1.65,.42,.48]].forEach(function(p){x.beginPath();x.arc(X+p[0]*r,Y+p[1]*r,p[2]*r,0,7);x.fill()})}
@@ -315,6 +316,7 @@ papillons:function(u,e,gx,gy,n){for(var i=0;i<11;i++){var t=u*1.5-i*.05;if(t<=0|
 poissons:function(u,e,gx,gy,n){for(var i=0;i<4;i++){var g=i%2?-1:1,q=u*1.8-i*.24,Z=-R+q*(W+R*2);if(g<0)Z=W-Z;var Y=cy+[-.45,.35,.02,-.1][i]*R+Math.sin(n/300+i)*R*.08,r=R*[.42,.32,.5,.28][i];x.save();x.translate(Z,Y);x.scale(g,1);x.fillStyle=i%2?'#f6cf5c':'#e8622c';x.beginPath();x.moveTo(-r*.7,0);x.lineTo(-r*1.5,-r*.5+Math.sin(n/90+i)*r*.2);x.lineTo(-r*1.5,r*.5+Math.sin(n/90+i)*r*.2);x.fill();x.beginPath();x.ellipse(0,0,r,r*.52,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(0,0,r*.13,r*.5,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(r*.6,-r*.1,r*.15,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(r*.63,-r*.1,r*.08,0,7);x.fill();x.restore()}x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;for(i=0;i<14;i++){x.beginPath();x.arc((i*.618%1)*W,H-((i*.31+n/4200)%1)*H,R*(.03+.02*(i%4)),0,7);x.stroke()}},
 feux:function(u,e,gx,gy,n){for(var i=0;i<14;i++){var t=(u*14-i)/2.6;if(t<0||t>1)continue;var X=cx+Math.cos(i*2.4)*W*.24*(i?1:0),Y=cy+Math.sin(i*4.1)*H*.2*(i?1:0),j;x.fillStyle=['#ffd24a','#ff5d73','#7fd4ff','#ffffff'][i%4];x.globalAlpha=1-t*t;for(j=0;j<18;j++){var a=j*.349+i,D=R*1.1*(1-Math.pow(1-t,3));et(X+Math.cos(a)*D,Y+Math.sin(a)*D+t*t*R*.2,R*.12*(1-t*.5),j,.4)}}x.globalAlpha=1}};
 Object.keys(NOMS).forEach(function(k){var b=document.createElement('button');b.textContent=NOMS[k];b.onclick=function(){hide();run(k)};$('essai').appendChild(b)});
+$('minuit60').onclick=function(){opt.style='auto';choose('style');test=Date.now()+63000;hide()};
 $('minuit').onclick=function(){opt.style='auto';choose('style');test=Date.now()+10400;hide()};
 window.__run=run;
 requestAnimationFrame(frame);
